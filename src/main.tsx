@@ -1,4 +1,4 @@
-import {createRoot} from 'react-dom/client';import {useEffect,useRef,useState} from 'react';import {Home,ListChecks,Star,History as Hist,ChartColumn,Settings as Gear} from 'lucide-react';import {useStore} from './hooks/useStore';import Dashboard from './pages/Dashboard';import Lists from './pages/Lists';import Products from './pages/Products';import {readShared} from './utils/share';import History from './pages/History';import Stats from './pages/Stats';import Settings,{Recovery} from './pages/Settings';import {localRepository} from './services/storage';import type {Data} from './types';import './styles.css';
+import {createRoot} from 'react-dom/client';import {useEffect,useRef,useState} from 'react';import {Home,ListChecks,Star,History as Hist,ChartColumn,Settings as Gear} from 'lucide-react';import {useStore} from './hooks/useStore';import Dashboard from './pages/Dashboard';import Lists from './pages/Lists';import Products from './pages/Products';import {readShared} from './utils/share';import History from './pages/History';import Stats from './pages/Stats';import Settings,{Recovery} from './pages/Settings';import {localRepository} from './services/storage';import type {Data} from './types';import {isNative} from './services/platform';import {useBack} from './hooks/useBack';import './styles.css';
 const NAV=[['inicio','Início',Home],['listas','Listas',ListChecks],['produtos','Produtos',Star],['historico','Histórico',Hist],['dados','Estatísticas',ChartColumn]] as const;
 function App({initial}:{initial:Data}){
   const store=useStore(initial);const [page,go]=useState('inicio'),[msg,setMsg]=useState(''),[q,setQ]=useState<{m:string;ok:()=>void}>();const dlg=useRef<HTMLDialogElement>(null);
@@ -6,6 +6,7 @@ function App({initial}:{initial:Data}){
   useEffect(()=>{const check=async()=>{if(!location.hash.startsWith('#l='))return;const hash=location.hash;history.replaceState(null,'',location.pathname+location.search);
     try{const l=await readShared(hash.slice(3));setQ({m:`Importar a lista “${l.name}” com ${l.items.length} itens? Suas listas atuais serão mantidas.`,ok:()=>{store.putList(l);go('listas');setMsg('Lista importada')}})}catch{setMsg('Link de lista inválido ou incompleto')}};
     check();addEventListener('hashchange',check);return()=>removeEventListener('hashchange',check)},[]);
+  useBack(page!=='inicio',()=>go('inicio'));useBack(!!q,()=>dlg.current?.close());
   const p={...store,toast:setMsg,ask:(m:string,ok:()=>void)=>setQ({m,ok})};const Page={listas:Lists,produtos:Products,historico:History,dados:Stats,ajustes:Settings}[page];
   return <div className="md:pl-60">
     <nav aria-label="Principal" className="nav"><strong className="hidden md:block text-lg px-3 mb-6">Lista Inteligente</strong>{NAV.map(([id,label,Icon])=><button key={id} aria-current={page===id?'page':undefined} onClick={()=>go(id)}><Icon size={20} aria-hidden/><span>{label}</span></button>)}</nav>
@@ -18,4 +19,4 @@ function App({initial}:{initial:Data}){
 }
 const root=createRoot(document.getElementById('root')!);root.render(<p role="status" className="p-6">Carregando suas listas…</p>);
 localRepository.load().then(({data,corrupt})=>root.render(corrupt?<Recovery raw={corrupt}/>:<App initial={data}/>),()=>root.render(<p role="alert" className="p-6">Não foi possível abrir os dados. Feche e abra o app.</p>));
-if(import.meta.env.PROD&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(!isNative&&import.meta.env.PROD&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
