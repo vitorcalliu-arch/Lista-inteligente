@@ -1,4 +1,4 @@
-import {createRoot} from 'react-dom/client';import {useEffect,useRef,useState} from 'react';import {Home,ListChecks,Star,History as Hist,ChartColumn,Settings as Gear} from 'lucide-react';import {useStore} from './hooks/useStore';import Dashboard from './pages/Dashboard';import Lists from './pages/Lists';import Products from './pages/Products';import {readShared} from './utils/share';import History from './pages/History';import Stats from './pages/Stats';import Settings,{Recovery} from './pages/Settings';import {localRepository} from './services/storage';import type {Data} from './types';import {isNative} from './services/platform';import {useBack} from './hooks/useBack';import './styles.css';
+import {createRoot} from 'react-dom/client';import {useEffect,useRef,useState} from 'react';import {Home,ListChecks,Star,History as Hist,ChartColumn,Settings as Gear} from 'lucide-react';import {useStore} from './hooks/useStore';import Dashboard from './pages/Dashboard';import Lists from './pages/Lists';import Products from './pages/Products';import {readShared} from './utils/share';import History from './pages/History';import Stats from './pages/Stats';import Settings,{Recovery} from './pages/Settings';import {repository} from './services/repository';import type {Data} from './types';import {isNative} from './services/platform';import {useBack} from './hooks/useBack';import './styles.css';
 const NAV=[['inicio','Início',Home],['listas','Listas',ListChecks],['produtos','Produtos',Star],['historico','Histórico',Hist],['dados','Estatísticas',ChartColumn]] as const;
 function App({initial}:{initial:Data}){
   const store=useStore(initial);const [page,go]=useState('inicio'),[msg,setMsg]=useState(''),[q,setQ]=useState<{m:string;ok:()=>void}>();const dlg=useRef<HTMLDialogElement>(null);
@@ -18,5 +18,5 @@ function App({initial}:{initial:Data}){
   </div>;
 }
 const root=createRoot(document.getElementById('root')!);root.render(<p role="status" className="p-6">Carregando suas listas…</p>);
-localRepository.load().then(({data,corrupt})=>root.render(corrupt?<Recovery raw={corrupt}/>:<App initial={data}/>),()=>root.render(<p role="alert" className="p-6">Não foi possível abrir os dados. Feche e abra o app.</p>));
+repository.load().then(({data,corrupt})=>root.render(corrupt?<Recovery raw={corrupt}/>:<App initial={data}/>),()=>root.render(<p role="alert" className="p-6">Não foi possível abrir os dados. Feche e abra o app.</p>));
 if(!isNative&&import.meta.env.PROD&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

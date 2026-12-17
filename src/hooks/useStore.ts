@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';import {localRepository as repo} from '../services/storage';import type {Data,List} from '../types';
+import {useEffect,useRef,useState} from 'react';import {repository as repo} from '../services/repository';import type {Data,List} from '../types';
 export const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 export function useStore(initial:Data){
   const [data,setData]=useState<Data>(initial);const [error,setError]=useState(false);

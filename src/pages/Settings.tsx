@@ -1,5 +1,5 @@
 import {useState,type ChangeEvent} from 'react';import type {Store} from '../hooks/useStore';import type {Data} from '../types';
-import {fileName,parseBackup,saveFile,toBackup} from '../services/backup';import {localRepository as repo} from '../services/storage';
+import {fileName,parseBackup,saveFile,toBackup} from '../services/backup';import {repository as repo} from '../services/repository';import {migrate} from '../utils/catalog';
 export function ImportButton({onData,onError}:{onData:(d:Data)=>void;onError:(m:string)=>void}){
   const pick=async(e:ChangeEvent<HTMLInputElement>)=>{const input=e.target,file=input.files?.[0];if(!file)return;try{if(file.size>5e6)throw Error('Arquivo grande demais.');onData(parseBackup(await file.text()))}catch(x){onError((x as Error).message)}input.value=''};
   return <label className="field">Restaurar de um arquivo<input type="file" accept=".json,application/json" className="input" onChange={pick}/></label>;
@@ -14,7 +14,7 @@ export default function Settings({data,setData,toast,ask}:Store){
 }
 export function Recovery({raw}:{raw:string}){
   const [err,setErr]=useState('');
-  const replace=async(d?:Data)=>{if(!confirm(d?'Restaurar este backup?':'Começar do zero? Baixe os dados antes, pois eles serão substituídos.'))return;repo.unlock();if(d?await repo.save(d):(localStorage.removeItem('lista-inteligente:v1'),true))location.reload();else setErr('Não foi possível gravar.')};
+  const replace=async(d?:Data)=>{if(!confirm(d?'Restaurar este backup?':'Começar do zero? Baixe os dados antes, pois eles serão substituídos.'))return;repo.unlock();if(await repo.save(d??migrate({lists:[],quotes:[]})))location.reload();else setErr('Não foi possível gravar.')};
   return <main className="max-w-md mx-auto p-4 space-y-3"><h1 className="h2">Não foi possível ler seus dados</h1><p>Nada foi apagado. Baixe os dados originais antes de continuar.</p>
     <button className="btn w-full" onClick={()=>saveFile(fileName('txt'),raw)}>Baixar dados originais</button><ImportButton onData={replace} onError={setErr}/><button className="btn2 w-full" onClick={()=>replace()}>Começar do zero</button>{err&&<p role="alert">{err}</p>}</main>;
 }

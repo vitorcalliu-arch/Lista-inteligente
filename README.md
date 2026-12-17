@@ -6,4 +6,4 @@ Banco de dados futuro: implemente `Repository` em `src/services/storage.ts` (se 
 ## Android (Capacitor 8)
 Requer Node 22+, Android Studio Otter 2025.2.1+ e WebView 111+.
 `npm run android` compila e sincroniza; `npx cap open android` abre no Android Studio (use Run para instalar).
-No app, os dados ainda ficam no armazenamento do WebView: desinstalar ou limpar dados apaga tudo. Exporte backups.
+No app, os dados ficam em SQLite (sem criptografia). Desinstalar ou limpar dados apaga tudo: exporte backups.
