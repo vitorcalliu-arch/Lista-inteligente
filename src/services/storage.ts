@@ -1,14 +1,17 @@
-import type {Data} from '../types';
-import {migrate} from '../utils/catalog.ts';
-/** Troque esta implementação para usar um banco de dados. */
-export interface Repository{load():Data;save(d:Data):boolean}
-const KEY='lista-inteligente:v1';
+import type {Data} from '../types';import {migrate} from '../utils/catalog.ts';import {isData} from '../utils/validate.ts';
+export const KEY='lista-inteligente:v1';
+export type Loaded={data:Data;corrupt?:string};
+export interface Repository{load():Loaded;save(d:Data):boolean;unlock():void}
+const keep=(suffix:string,raw:string)=>{try{localStorage.setItem(KEY+suffix,raw)}catch{/* a chave principal continua intacta */}};
+let locked=false;
 export const localRepository:Repository={
   load(){
-    let raw:string|null=null;
-    try{raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(Array.isArray(d.lists)&&Array.isArray(d.quotes)){if(!d.log)localStorage.setItem(KEY+':antes-da-atualizacao',raw);return migrate(d)}throw 0}}
-    catch{try{if(raw)localStorage.setItem(KEY+':backup',raw)}catch{/* sem armazenamento */}}
-    return migrate({lists:[],quotes:[]});
+    const empty=migrate({lists:[],quotes:[]});let raw:string|null;
+    try{raw=localStorage.getItem(KEY)}catch{return{data:empty}}
+    if(!raw)return{data:empty};
+    try{const d=JSON.parse(raw);if(!isData(d))throw 0;if(!d.log)keep(':antes-da-atualizacao',raw);return{data:migrate(d)}}
+    catch{locked=true;keep(':backup',raw);return{data:empty,corrupt:raw}}
   },
-  save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch{return false}}
+  save(d){if(locked)return false;try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch{return false}},
+  unlock(){locked=false}
 };

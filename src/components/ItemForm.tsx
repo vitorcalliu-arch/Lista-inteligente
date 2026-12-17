@@ -1,5 +1,5 @@
 import {useState,type FormEvent} from 'react';import type {Item} from '../types';import {uid} from '../hooks/useStore';import {dec,parseDec} from '../utils/money';import {Field} from './ui';
-export const CATS=['Mercearia','Hortifrúti','Carnes','Laticínios','Padaria','Bebidas','Limpeza','Higiene','Outros'];export const UNITS=['un','kg','g','L','ml','pct','cx'];
+import {CATS,UNITS} from '../utils/constants';export {CATS,UNITS};
 export default function ItemForm({item,onSave,onCancel}:{item?:Item;onSave:(i:Item)=>void;onCancel:()=>void}){
   const [f,set]=useState({name:item?.name??'',q:item?dec(item.q,3):'1',price:item?dec(item.price):'',unit:item?.unit??'un',cat:item?.cat??CATS[0]});const [err,setErr]=useState('');
   const bind=(k:keyof typeof f)=>({value:f[k],onChange:(e:{target:{value:string}})=>set({...f,[k]:e.target.value})});

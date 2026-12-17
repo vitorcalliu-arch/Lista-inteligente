@@ -1,4 +1,4 @@
-import type {List} from '../types.ts';import {id} from './catalog.ts';
+import type {List} from '../types.ts';import {id} from './catalog.ts';import {CATS,UNITS} from './constants.ts';
 const pipe=async(data:Uint8Array,t:CompressionStream|DecompressionStream)=>new Uint8Array(await new Response(new Blob([data as BlobPart]).stream().pipeThrough(t)).arrayBuffer());
 /** O conteúdo vai no fragmento (#) da URL, que não é enviado ao servidor. Orçamento não é incluído. */
 export async function shareLink(l:List,base=location.origin+location.pathname){
@@ -13,5 +13,5 @@ export async function readShared(code:string):Promise<List>{
   const bytes=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const [v,name,rows]=JSON.parse(new TextDecoder().decode(await pipe(bytes,new DecompressionStream('deflate-raw'))));
   if(v!==1||!Array.isArray(rows)||rows.length>300)throw Error('formato');
-  return {id:id(),name:text(name),budget:0,items:rows.map(([n,q,unit,price,cat])=>({id:id(),name:text(n),q:int(q,1,1e7),unit:text(unit,5),price:int(price,0,1e8),cat:text(cat,30),bought:false}))};
+  return {id:id(),name:text(name),budget:0,items:rows.map(([n,q,unit,price,cat])=>({id:id(),name:text(n),q:int(q,1,1e7),unit:UNITS.includes(unit)?unit:text(null),price:int(price,0,1e8),cat:CATS.includes(cat)?cat:'Outros',bought:false}))};
 }
