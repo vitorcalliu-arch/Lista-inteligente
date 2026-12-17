@@ -14,7 +14,7 @@ export default function Settings({data,setData,toast,ask}:Store){
 }
 export function Recovery({raw}:{raw:string}){
   const [err,setErr]=useState('');
-  const replace=(d?:Data)=>{if(!confirm(d?'Restaurar este backup?':'Começar do zero? Baixe os dados antes, pois eles serão substituídos.'))return;repo.unlock();if(d?repo.save(d):(localStorage.removeItem('lista-inteligente:v1'),true))location.reload();else setErr('Não foi possível gravar.')};
+  const replace=async(d?:Data)=>{if(!confirm(d?'Restaurar este backup?':'Começar do zero? Baixe os dados antes, pois eles serão substituídos.'))return;repo.unlock();if(d?await repo.save(d):(localStorage.removeItem('lista-inteligente:v1'),true))location.reload();else setErr('Não foi possível gravar.')};
   return <main className="max-w-md mx-auto p-4 space-y-3"><h1 className="h2">Não foi possível ler seus dados</h1><p>Nada foi apagado. Baixe os dados originais antes de continuar.</p>
     <button className="btn w-full" onClick={()=>saveFile(fileName('txt'),raw)}>Baixar dados originais</button><ImportButton onData={replace} onError={setErr}/><button className="btn2 w-full" onClick={()=>replace()}>Começar do zero</button>{err&&<p role="alert">{err}</p>}</main>;
 }
