@@ -1,0 +1,12 @@
+import {Check,X} from 'lucide-react';import type {Item,List} from '../types';import {brl,dec,parseDec} from '../utils/money';import {spent} from '../utils/stats';
+export default function Market({list,onToggle,onPrice,onClose}:{list:List;onToggle:(id:string)=>void;onPrice:(id:string,price:number)=>void;onClose:()=>void}){
+  const total=spent(list),rest=list.budget-total,pending=list.items.filter(i=>!i.bought);
+  const row=(i:Item)=><li key={i.id} className="card flex items-center gap-2 !p-2"><button className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-14 cursor-pointer" aria-pressed={i.bought} onClick={()=>onToggle(i.id)}><span className={`size-10 shrink-0 grid place-items-center rounded-full border-2 border-green-700 ${i.bought?'bg-green-700 text-white':''}`}>{i.bought&&<Check/>}</span><span className="min-w-0 break-words"><b className="block text-lg">{i.name}</b><small className="muted">{dec(i.q,3)} {i.unit}</small></span></button>
+    <input key={i.price} className="input !w-24 text-right" inputMode="decimal" aria-label={`Preço unitário de ${i.name}`} placeholder="Preço" defaultValue={i.price?dec(i.price):''} onBlur={e=>{const v=parseDec(e.target.value||'0');if(v===null)e.target.value=i.price?dec(i.price):'';else if(v!==i.price)onPrice(i.id,v)}}/></li>;
+  return <div className="fixed inset-0 z-20 overflow-y-auto bg-[#f5f8f5]"><div className="max-w-2xl mx-auto min-h-full flex flex-col">
+    <header className="flex items-center gap-2 p-4"><h2 className="h2 !mb-0 flex-1">{list.name}</h2><button className="btn2 flex gap-1" onClick={onClose}><X/>Sair</button></header>
+    <div className="flex-1 px-3 pb-4 space-y-2"><h3 className="font-extrabold">Pendentes ({pending.length})</h3>{!pending.length&&<p className="card">Tudo no carrinho. Saia para finalizar a compra.</p>}<ul className="space-y-2">{pending.map(row)}</ul>
+      {pending.length<list.items.length&&<><h3 className="font-extrabold pt-3">No carrinho</h3><ul className="space-y-2 opacity-60">{list.items.filter(i=>i.bought).map(row)}</ul></>}</div>
+    <footer className="sticky bottom-0 bg-green-900 text-white p-4 flex justify-between gap-3" style={{paddingBottom:'max(1rem,env(safe-area-inset-bottom))'}}><span>Total<b className="block text-3xl">{brl(total)}</b></span>{list.budget>0&&<span className={`text-right ${total*5>=list.budget*4?'text-amber-300':''}`}>{rest<0?'Excedido':'Restante'}<b className="block text-xl">{brl(Math.abs(rest))}</b></span>}</footer>
+  </div></div>;
+}

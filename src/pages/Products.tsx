@@ -1,0 +1,14 @@
+import {useState} from 'react';import {Trash2} from 'lucide-react';import {uid,type Store} from '../hooks/useStore';import {brl} from '../utils/money';import {key} from '../utils/catalog';import {Empty} from '../components/ui';import Compare from './Compare';
+export default function Products(s:Store){
+  const {data,setData,putList,toast,ask}=s;const [tab,setTab]=useState('Favoritos'),[target,setTarget]=useState('');
+  const open=data.lists.filter(l=>!l.done),list=open.find(l=>l.id===target)??open[0];
+  const groups=new Map<string,typeof data.log>();data.log.forEach(p=>groups.set(key(p),[...(groups.get(key(p))??[]),p]));
+  return <><div className="grid grid-cols-3 gap-2">{['Favoritos','Preços','Comparar'].map(t=><button key={t} aria-pressed={t===tab} className={t===tab?'btn':'btn2'} onClick={()=>setTab(t)}>{t}</button>)}</div>
+    {tab==='Comparar'&&<Compare {...s}/>}
+    {tab==='Favoritos'&&(!data.favs.length?<Empty title="Nenhum favorito">Toque na estrela de um produto dentro de uma lista.</Empty>:<>
+      {list?<label className="field">Adicionar à lista<select className="input" value={list.id} onChange={e=>setTarget(e.target.value)}>{open.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>:<p className="muted">Crie uma lista para adicionar favoritos.</p>}
+      {data.favs.map(f=><div key={f.id} className="card flex items-center gap-2"><span className="flex-1 min-w-0 break-words"><b>{f.name}</b><small className="block muted">{brl(f.price)} por {f.unit}</small></span>{list&&<button className="btn" onClick={()=>{putList({...list,items:[...list.items,{...f,id:uid(),bought:false}]});toast(`${f.name} adicionado a ${list.name}`)}}>Adicionar</button>}<button className="icon" aria-label={`Remover ${f.name} dos favoritos`} onClick={()=>ask(`Remover “${f.name}” dos favoritos?`,()=>setData(d=>({...d,favs:d.favs.filter(x=>x.id!==f.id)})))}><Trash2 size={18}/></button></div>)}</>)}
+    {tab==='Preços'&&(!groups.size?<Empty title="Sem histórico de preços">Os preços que você informar ficam registrados aqui.</Empty>:[...groups].map(([k,g])=><details key={k} className="card"><summary className="cursor-pointer"><b>{g.at(-1)!.name}</b> ({g[0].unit}) <span className="float-right font-extrabold">{brl(g.at(-1)!.price)}</span></summary>
+      {g.map((p,n)=>{const diff=n?p.price-g[n-1].price:0;return <div key={p.id} className="flex items-center gap-2 text-sm mt-2"><span className="flex-1">{new Date(p.date).toLocaleDateString('pt-BR')}{p.store&&` em ${p.store}`}</span>{diff!==0&&<span className={diff>0?'text-red-700':'text-green-800'}>{diff>0?'+':'−'}{brl(Math.abs(diff))}</span>}<b>{brl(p.price)}</b><button className="icon" aria-label="Excluir registro" onClick={()=>ask('Excluir este registro de preço?',()=>setData(d=>({...d,log:d.log.filter(x=>x.id!==p.id)})))}><Trash2 size={14}/></button></div>}).reverse()}</details>))}
+  </>;
+}
